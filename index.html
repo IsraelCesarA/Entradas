@@ -19,44 +19,63 @@
             <label for="file-input">Carregar Arquivo (Excel/CSV):</label>
             <input type="file" id="file-input" accept=".csv, .xlsx, .xls" class="table-input" style="padding: 4px;">
             
-            <button id="load-postos-button" class="btn secondary-btn">Carregar Postos</button>
             <button id="export-excel-button" class="btn success-btn">Exportar Excel</button>
             <button id="export-pdf-button" class="btn danger-btn">Exportar PDF</button>
             <button id="clear-data-button" class="btn danger-btn">Limpar Dados</button>
-            <p class="help-text" style="font-size: 0.85em; color: #666; margin-top: 5px;">Carregue a planilha para montar a tabela. Depois, use "Carregar Postos" para buscar os nomes na API.</p>
+            <p class="help-text" style="font-size: 0.85em; color: #666; margin-top: 5px;">Carregue a planilha para montar a tabela.</p>
         </div>
         
         <div id="filter-section" class="filter-container" style="display:none;">
-            <div class="filter-group">
-                <label for="lines-input">Linha:</label>
-                <input type="text" id="lines-input" placeholder="Ex: 038" class="short-input">
-                <div class="select-with-button">
-                    <select id="lines-filter" multiple></select>
-                    <button id="select-all-lines" class="secondary-button">Todas</button>
-                </div>
-            </div>
-    
-            <div class="filter-group">
-                <label for="table-input">Tabela:</label>
-                <input type="text" id="table-input" placeholder="Ex: 1" class="short-input">
-                <div class="select-with-button">
-                    <select id="table-filter" multiple></select>
-                    <button id="select-all-tables" class="secondary-button">Todas</button>
+            <div class="filter-row">
+                <!-- Linha -->
+                <div class="filter-group">
+                    <label>Linha:</label>
+                    <div class="filter-line">
+                        <input type="text" id="lines-input" placeholder="Ex: 038" class="short-input">
+                        <select id="lines-filter" multiple></select>
+                        <button id="select-all-lines" class="secondary-button">Todas</button>
+                    </div>
                 </div>
 
-                <label for="posto-input">Posto:</label>
-                <input type="text" id="posto-input" placeholder="Buscar..." class="short-input">
-                <div class="select-with-button">
-                    <select id="posto-filter" multiple></select>
-                    <button id="select-all-postos" class="secondary-button">Todos</button>
+                <!-- Tabela -->
+                <div class="filter-group">
+                    <label>Tabela:</label>
+                    <div class="filter-line">
+                        <input type="text" id="table-input" placeholder="Ex: 1" class="short-input">
+                        <select id="table-filter" multiple></select>
+                        <button id="select-all-tables" class="secondary-button">Todas</button>
+                    </div>
                 </div>
-            </div>
 
-            <div class="filter-group">
-                <label for="start-time-filter">De:</label>
-                <input type="time" id="start-time-filter">
-                <label for="end-time-filter">Até:</label>
-                <input type="time" id="end-time-filter">
+                <!-- Tipo Passagem -->
+                <div class="filter-group">
+                    <label>Tipo Passagem:</label>
+                    <div class="filter-line">
+                        <select id="passagem-filter" multiple></select>
+                        <button id="select-all-passagens" class="secondary-button">Todas</button>
+                    </div>
+                </div>
+
+                <!-- Posto -->
+                <div class="filter-group">
+                    <label>Posto:</label>
+                    <div class="filter-line">
+                        <input type="text" id="posto-input" placeholder="Buscar..." class="short-input">
+                        <select id="posto-filter" multiple></select>
+                        <button id="select-all-postos" class="secondary-button">Todos</button>
+                    </div>
+                </div>
+
+                <!-- Período -->
+                <div class="filter-group time-group">
+                    <label>Período:</label>
+                    <div class="time-fields">
+                        <label for="start-time-filter">De:</label>
+                        <input type="time" id="start-time-filter">
+                        <label for="end-time-filter">Até:</label>
+                        <input type="time" id="end-time-filter">
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -74,7 +93,8 @@
                     <th>Tabela</th>
                     <th>Empresa</th>
                     <th>Passagem</th>
-                    <th data-sort="PostoControle" class="sortable-header">Posto <span class="sort-indicator"></span></th>
+                    <th data-sort="PostoControle" class="sortable-header">Posto Inicial <span class="sort-indicator"></span></th>
+                    <th id="col-posto-chegada" style="display:none;">Posto Chegada</th>
                     <th data-sort="GOP_PDH_HORARIO_INICIO" class="sortable-header">Início <span class="sort-indicator"></span></th>
                     <th>Veículo</th>
                     <th>Horário Real</th>
