@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let allData = [];
     let updateInterval;
 
-    // TODOS os tipos de passagem garantidos na lista
+    // Todos os tipos garantidos
     const traducaoPassagem = {
         '1': 'S', '2': 'L', '3': 'R', '4': 'E',
         '5': 'P', '6': 'EX', '7': 'EXS', '8': 'T.O'
@@ -38,11 +38,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let sortAsc = true;
 
     function getTipoPassagem(codigo) {
-        return traducaoPassagem[String(codigo)] || codigo;
+        return traducaoPassagem[String(codigo).trim()] || codigo;
     }
 
     function verificaExibeColunaChegada(dados) {
-        const temTipoChegada = dados.some(item => tiposComChegada.includes(item.TipoPassagem));
+        const temTipoChegada = dados.some(item => tiposComChegada.includes(String(item.TipoPassagem).trim()));
         colPostoChegada.style.display = temTipoChegada ? '' : 'none';
     }
 
@@ -109,23 +109,24 @@ document.addEventListener('DOMContentLoaded', () => {
         reader.onload = (evt) => {
             try {
                 const data = new Uint8Array(evt.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
+                const workbook = XLSX.read(data, { type: 'array', raw: false });
                 const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
                 
                 allData = json.map((row, idx) => {
-                    const codOriginal = String(row.GOP_PDH_COD_PASSAGEM_INICIAL || '');
+                    // LEITURA CORRETA DO CAMPO E AJUSTE DE FORMATO
+                    const codOriginal = String(row.GOP_PDH_COD_PASSAGEM_INICIAL || '').trim();
                     let TipoPassagemExibicao = codOriginal;
                     if (/^[1-8]$/.test(codOriginal)) {
                         TipoPassagemExibicao = `${codOriginal} - ${traducaoPassagem[codOriginal] || codOriginal}`;
                     }
                     return {
                         id: idx,
-                        Linha: String(row.GOP_PDH_LINHA || ''),
-                        Tabela: String(row.GOP_PDH_TABELA || ''),
-                        Empresa: String(row.GOP_PDH_EMPRESA || ''),
-                        PostoControle: String(row.GOP_PDH_POSTO_CONTROLE_INICIAL || ''),
-                        PostoChegada: String(row.GOP_PDH_POSTO_CONTROLE_FINAL || ''),
-                        GOP_PDH_HORARIO_INICIO: String(row.GOP_PDH_HORARIO_INICIO || '').slice(-5),
+                        Linha: String(row.GOP_PDH_LINHA || '').trim(),
+                        Tabela: String(row.GOP_PDH_TABELA || '').trim(),
+                        Empresa: String(row.GOP_PDH_EMPRESA || '').trim(),
+                        PostoControle: String(row.GOP_PDH_POSTO_CONTROLE_INICIAL || '').trim(),
+                        PostoChegada: String(row.GOP_PDH_POSTO_CONTROLE_FINAL || '').trim(),
+                        GOP_PDH_HORARIO_INICIO: String(row.GOP_PDH_HORARIO_INICIO || '').slice(-5).trim(),
                         TipoPassagem: codOriginal,
                         TipoPassagemExibicao: TipoPassagemExibicao
                     };
@@ -134,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 localStorage.setItem('gistFileData', JSON.stringify(allData));
                 window.location.reload();
             } catch (err) { 
+                console.error(err);
                 alert('Erro ao processar o arquivo. Verifique o formato.'); 
                 loadingMessage.style.display = 'none'; 
             }
@@ -193,9 +195,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function populateFilters(data) {
-        // Linha, Tabela, Posto: pega os valores existentes no arquivo
         const fillDinamico = (el, key) => {
-            const items = [...new Set(data.map(item => item[key].trim()))].sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+            const items = [...new Set(data.map(item => String(item[key]).trim()))].sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
             el.innerHTML = '';
             items.forEach(val => {
                 const opt = document.createElement('option');
@@ -205,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         };
 
-        // Tipo Passagem: SEMPRE mostra TODOS os 8 tipos, independente do arquivo
+        // Tipo Passagem: SEMPRE todos os 8 tipos
         passagemFilter.innerHTML = '';
         todosTiposPassagem.forEach(cod => {
             const opt = document.createElement('option');
@@ -307,16 +308,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderTable(data) {
         dataTableBody.innerHTML = '';
-        const selLines = Array.from(linesFilter.selectedOptions).map(o => o.value);
-        const selTables = Array.from(tableFilter.selectedOptions).map(o => o.value);
-        const selPassagens = Array.from(passagemFilter.selectedOptions).map(o => o.value);
-        const selPostos = Array.from(postoFilter.selectedOptions).map(o => o.value);
+        const selLines = Array.from(linesFilter.selectedOptions).map(o => String(o.value).trim());
+        const selTables = Array.from(tableFilter.selectedOptions).map(o => String(o.value).trim());
+        const selPassagens = Array.from(passagemFilter.selectedOptions).map(o => String(o.value).trim());
+        const selPostos = Array.from(postoFilter.selectedOptions).map(o => String(o.value).trim());
 
+        // FILTRO CORRIGIDO COM TRIM EM TODAS AS COMPARAÇÕES
         const filtered = data.filter(item => {
-            return (selLines.length === 0 || selLines.includes(item.Linha)) &&
-                   (selTables.length === 0 || selTables.includes(item.Tabela)) &&
-                   (selPassagens.length === 0 || selPassagens.includes(item.TipoPassagem)) &&
-                   (selPostos.length === 0 || selPostos.includes(item.PostoControle)) &&
+            const itemLinha = String(item.Linha).trim();
+            const itemTabela = String(item.Tabela).trim();
+            const itemTipo = String(item.TipoPassagem).trim();
+            const itemPosto = String(item.PostoControle).trim();
+
+            return (selLines.length === 0 || selLines.includes(itemLinha)) &&
+                   (selTables.length === 0 || selTables.includes(itemTabela)) &&
+                   (selPassagens.length === 0 || selPassagens.includes(itemTipo)) &&
+                   (selPostos.length === 0 || selPostos.includes(itemPosto)) &&
                    (!startTimeFilter.value || item.GOP_PDH_HORARIO_INICIO >= startTimeFilter.value) &&
                    (!endTimeFilter.value || item.GOP_PDH_HORARIO_INICIO <= endTimeFilter.value);
         });
@@ -327,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sortedData.forEach((item) => {
             const tr = document.createElement('tr');
             const val = inputs[item.id] || { veiculo: '', realTime: '', observacao: '' };
-            const exibeChegada = tiposComChegada.includes(item.TipoPassagem);
+            const exibeChegada = tiposComChegada.includes(String(item.TipoPassagem).trim());
 
             let colunas = `
                 <td>${item.Linha}</td>
@@ -375,10 +382,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function saveFilterState() {
         const state = {
-            lines: Array.from(linesFilter.selectedOptions).map(o=>o.value),
-            tables: Array.from(tableFilter.selectedOptions).map(o=>o.value),
-            passagens: Array.from(passagemFilter.selectedOptions).map(o=>o.value),
-            postos: Array.from(postoFilter.selectedOptions).map(o=>o.value),
+            lines: Array.from(linesFilter.selectedOptions).map(o=>String(o.value).trim()),
+            tables: Array.from(tableFilter.selectedOptions).map(o=>String(o.value).trim()),
+            passagens: Array.from(passagemFilter.selectedOptions).map(o=>String(o.value).trim()),
+            postos: Array.from(postoFilter.selectedOptions).map(o=>String(o.value).trim()),
             start: startTimeFilter.value, end: endTimeFilter.value
         };
         localStorage.setItem('gistFilterState', JSON.stringify(state));
@@ -387,7 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function loadFilterState() {
         const state = JSON.parse(localStorage.getItem('gistFilterState'));
         if(!state) return;
-        const apply = (el, vals) => Array.from(el.options).forEach(o => o.selected = vals.includes(o.value));
+        const apply = (el, vals) => Array.from(el.options).forEach(o => o.selected = vals.includes(String(o.value).trim()));
         apply(linesFilter, state.lines||[]); apply(tableFilter, state.tables||[]);
         apply(passagemFilter, state.passagens||[]); apply(postoFilter, state.postos||[]);
         startTimeFilter.value = state.start||''; endTimeFilter.value = state.end||'';
