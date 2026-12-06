@@ -37,6 +37,15 @@ document.addEventListener('DOMContentLoaded', () => {
     let sortColumn = 'GOP_PDH_HORARIO_INICIO';
     let sortAsc = true;
 
+    function normalizarHora(valor) {
+        const str = String(valor || '').trim();
+        const match = str.match(/(\d{1,2}):(\d{2})(?::\d{2})?/);
+        if (!match) return '';
+        const hh = match[1].padStart(2, '0');
+        const mm = match[2];
+        return `${hh}:${mm}`;
+    }
+
     function getTipoPassagem(codigo) {
         return traducaoPassagem[String(codigo).trim()] || codigo;
     }
@@ -48,30 +57,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getTableExportData() {
         const rows = Array.from(dataTableBody.querySelectorAll('tr'));
+        const temChegadaVisivel = colPostoChegada.style.display !== 'none';
+
         return rows.map(tr => {
             const cells = tr.querySelectorAll('td');
             const vIn = tr.querySelector('.v-input');
             const tIn = tr.querySelector('.t-input');
             const oIn = tr.querySelector('.obs-input');
 
-            let inicioText = cells[5].innerText.split('\n')[0].trim();
+            const idxInicio = temChegadaVisivel ? 6 : 5;
+            let inicioText = (cells[idxInicio]?.innerText || '').split('\n')[0].trim();
             inicioText = inicioText.replace('(Atraso)', '').replace('(Adiantamento)', '').trim();
 
             const dado = {
-                "Linha": cells[0].innerText,
-                "Tabela": cells[1].innerText,
-                "Empresa": cells[2].innerText,
-                "Passagem": cells[3].innerText,
-                "Posto Inicial": cells[4].innerText,
-                "Início": inicioText,
-                "Veículo": vIn ? vIn.value : '',
-                "Horário Real": tIn ? tIn.value : '',
-                "Observações": oIn ? oIn.value : ''
+                "Linha": cells[0]?.innerText || '',
+                "Tabela": cells[1]?.innerText || '',
+                "Empresa": cells[2]?.innerText || '',
+                "Passagem": cells[3]?.innerText || '',
+                "Posto Inicial": cells[4]?.innerText || ''
             };
 
-            if (colPostoChegada.style.display !== 'none') {
-                dado["Posto Chegada"] = cells[5].innerText;
+            if (temChegadaVisivel) {
+                dado["Posto Chegada"] = cells[5]?.innerText || '';
             }
+
+            dado["Início"] = inicioText;
+            dado["Veículo"] = vIn ? vIn.value : '';
+            dado["Horário Real"] = tIn ? tIn.value : '';
+            dado["Observações"] = oIn ? oIn.value : '';
+
             return dado;
         });
     }
@@ -97,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const rows = data.map(item => Object.values(item));
         doc.text("Consulta de Programação Diária", 14, 15);
-        doc.autoTable({ startY: 20, head: [columns], body: rows, theme: 'grid', styles: { fontSize: 8 }, headStyles: { fillColor: [0, 123, 255] } });
+        doc.autoTable({ startY: 20, head: [columns], body: rows, theme: 'grid', styles: { fontSize: 8 }, headStyles: { fillColor: [192, 41, 43] } });
         doc.save("programacao_diaria.pdf");
     });
 
@@ -110,17 +124,21 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const data = new Uint8Array(evt.target.result);
                 const workbook = XLSX.read(data, { type: 'array', raw: false });
-                const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+                const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
                 
                 allData = json
                     .map((row, idx) => {
                         const codOriginal = String(row.GOP_PDH_COD_PASSAGEM_INICIAL || '').trim();
                         if (codOriginal === '1') return null;
 
+                        const horaInicio = normalizarHora(row.GOP_PDH_HORARIO_INICIO);
+                        if (!horaInicio) return null;
+
                         let TipoPassagemExibicao = codOriginal;
                         if (/^[2-8]$/.test(codOriginal)) {
                             TipoPassagemExibicao = `${codOriginal} - ${traducaoPassagem[codOriginal] || codOriginal}`;
                         }
+
                         return {
                             id: idx,
                             Linha: String(row.GOP_PDH_LINHA || '').trim(),
@@ -128,14 +146,21 @@ document.addEventListener('DOMContentLoaded', () => {
                             Empresa: String(row.GOP_PDH_EMPRESA || '').trim(),
                             PostoControle: String(row.GOP_PDH_POSTO_CONTROLE_INICIAL || '').trim(),
                             PostoChegada: String(row.GOP_PDH_POSTO_CONTROLE_FINAL || '').trim(),
-                            GOP_PDH_HORARIO_INICIO: String(row.GOP_PDH_HORARIO_INICIO || '').slice(-5).trim(),
+                            GOP_PDH_HORARIO_INICIO: horaInicio,
                             TipoPassagem: codOriginal,
                             TipoPassagemExibicao: TipoPassagemExibicao
                         };
                     })
-                    .filter(item => item && /^\d{2}:\d{2}$/.test(item.GOP_PDH_HORARIO_INICIO));
+                    .filter(Boolean);
+
+                if (allData.length === 0) {
+                    alert('Nenhuma linha válida encontrada no arquivo. Confira as colunas e os horários.');
+                    loadingMessage.style.display = 'none';
+                    return;
+                }
                 
                 localStorage.setItem('gistFileData', JSON.stringify(allData));
+                localStorage.removeItem('gistFilterState');
                 window.location.reload();
             } catch (err) { 
                 console.error(err);
@@ -199,7 +224,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function populateFilters(data) {
         const fillDinamico = (el, key) => {
-            const items = [...new Set(data.map(item => String(item[key]).trim()))].sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+            const items = [...new Set(data.map(item => String(item[key]).trim()))]
+                .filter(Boolean)
+                .sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
             el.innerHTML = '';
             items.forEach(val => {
                 const opt = document.createElement('option');
