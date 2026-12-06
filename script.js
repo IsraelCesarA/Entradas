@@ -26,13 +26,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let allData = [];
     let updateInterval;
 
-    // Todos os tipos garantidos
+    // Tipos de passagem sem o código '1'
     const traducaoPassagem = {
-        '1': 'S', '2': 'L', '3': 'R', '4': 'E',
+        '2': 'L', '3': 'R', '4': 'E',
         '5': 'P', '6': 'EX', '7': 'EXS', '8': 'T.O'
     };
     const tiposComChegada = ['2', '3', '5', '8'];
-    const todosTiposPassagem = ['1','2','3','4','5','6','7','8'];
+    const todosTiposPassagem = ['2', '3', '4', '5', '6', '7', '8'];
 
     let sortColumn = 'GOP_PDH_HORARIO_INICIO';
     let sortAsc = true;
@@ -112,25 +112,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 const workbook = XLSX.read(data, { type: 'array', raw: false });
                 const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
                 
-                allData = json.map((row, idx) => {
-                    // LEITURA CORRETA DO CAMPO E AJUSTE DE FORMATO
-                    const codOriginal = String(row.GOP_PDH_COD_PASSAGEM_INICIAL || '').trim();
-                    let TipoPassagemExibicao = codOriginal;
-                    if (/^[1-8]$/.test(codOriginal)) {
-                        TipoPassagemExibicao = `${codOriginal} - ${traducaoPassagem[codOriginal] || codOriginal}`;
-                    }
-                    return {
-                        id: idx,
-                        Linha: String(row.GOP_PDH_LINHA || '').trim(),
-                        Tabela: String(row.GOP_PDH_TABELA || '').trim(),
-                        Empresa: String(row.GOP_PDH_EMPRESA || '').trim(),
-                        PostoControle: String(row.GOP_PDH_POSTO_CONTROLE_INICIAL || '').trim(),
-                        PostoChegada: String(row.GOP_PDH_POSTO_CONTROLE_FINAL || '').trim(),
-                        GOP_PDH_HORARIO_INICIO: String(row.GOP_PDH_HORARIO_INICIO || '').slice(-5).trim(),
-                        TipoPassagem: codOriginal,
-                        TipoPassagemExibicao: TipoPassagemExibicao
-                    };
-                }).filter(i => /^\d{2}:\d{2}$/.test(i.GOP_PDH_HORARIO_INICIO));
+                allData = json
+                    .map((row, idx) => {
+                        const codOriginal = String(row.GOP_PDH_COD_PASSAGEM_INICIAL || '').trim();
+                        if (codOriginal === '1') return null;
+
+                        let TipoPassagemExibicao = codOriginal;
+                        if (/^[2-8]$/.test(codOriginal)) {
+                            TipoPassagemExibicao = `${codOriginal} - ${traducaoPassagem[codOriginal] || codOriginal}`;
+                        }
+                        return {
+                            id: idx,
+                            Linha: String(row.GOP_PDH_LINHA || '').trim(),
+                            Tabela: String(row.GOP_PDH_TABELA || '').trim(),
+                            Empresa: String(row.GOP_PDH_EMPRESA || '').trim(),
+                            PostoControle: String(row.GOP_PDH_POSTO_CONTROLE_INICIAL || '').trim(),
+                            PostoChegada: String(row.GOP_PDH_POSTO_CONTROLE_FINAL || '').trim(),
+                            GOP_PDH_HORARIO_INICIO: String(row.GOP_PDH_HORARIO_INICIO || '').slice(-5).trim(),
+                            TipoPassagem: codOriginal,
+                            TipoPassagemExibicao: TipoPassagemExibicao
+                        };
+                    })
+                    .filter(item => item && /^\d{2}:\d{2}$/.test(item.GOP_PDH_HORARIO_INICIO));
                 
                 localStorage.setItem('gistFileData', JSON.stringify(allData));
                 window.location.reload();
@@ -184,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('dark-mode', currentTheme === 'dark');
         const savedData = localStorage.getItem('gistFileData');
         if (savedData) {
-            allData = JSON.parse(savedData);
+            allData = JSON.parse(savedData).filter(item => String(item.TipoPassagem).trim() !== '1');
             filterSection.style.display = 'flex';
             populateFilters(allData);
             loadFilterState();
@@ -206,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         };
 
-        // Tipo Passagem: SEMPRE todos os 8 tipos
+        // Tipo Passagem: tipos de 2 a 8
         passagemFilter.innerHTML = '';
         todosTiposPassagem.forEach(cod => {
             const opt = document.createElement('option');
@@ -313,7 +316,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const selPassagens = Array.from(passagemFilter.selectedOptions).map(o => String(o.value).trim());
         const selPostos = Array.from(postoFilter.selectedOptions).map(o => String(o.value).trim());
 
-        // FILTRO CORRIGIDO COM TRIM EM TODAS AS COMPARAÇÕES
         const filtered = data.filter(item => {
             const itemLinha = String(item.Linha).trim();
             const itemTabela = String(item.Tabela).trim();
