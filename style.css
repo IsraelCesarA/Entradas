@@ -2,33 +2,43 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 :root {
-    --primary: #007bff;
-    --secondary: #6c757d;
-    --success: #28a745;
-    --danger: #dc3545;
-    --light: #f8f9fa;
-    --dark: #343a40;
-    --border: #dee2e6;
-    --bg: #ffffff;
-    --text: #212529;
+    --primary: #c0292b;       /* Vermelho Natal */
+    --secondary: #1e5631;     /* Verde Pinheiro */
+    --gold: #d4af37;          /* Dourado Festivo */
+    --success: #2e7d32;       /* Verde Azevinho */
+    --danger: #b71c1c;        /* Vermelho Escuro */
+    --light: #fdf8f5;         /* Creme / Neve Suave */
+    --dark: #1b3022;          /* Verde Musgo Escuro */
+    --border: #e6d5b8;        /* Borda Dourada Clara */
+    --bg: #fffdf9;            /* Branco Neve Quente */
+    --text: #2c1e16;          /* Marrom Café (mais aconchegante que preto puro) */
 }
 
 body.dark-mode {
-    --primary: #0d6efd;
-    --secondary: #adb5bd;
-    --light: #212529;
+    --primary: #d32f2f;       /* Vermelho Vibrante */
+    --secondary: #2e7d32;     /* Verde Pinheiro Iluminado */
+    --gold: #ffd700;          /* Ouro Brilhante */
+    --success: #388e3c;
+    --danger: #ef5350;
+    --light: #16241b;         /* Verde Floresta Noturno */
     --dark: #f8f9fa;
-    --border: #495057;
-    --bg: #121212;
-    --text: #e9ecef;
+    --border: #2d4736;        /* Borda Verde Escuro */
+    --bg: #0d1610;            /* Fundo Noite de Natal */
+    --text: #f1f5f2;          /* Texto Branco Neve */
 }
 
 body {
     background-color: var(--bg);
+    /* Efeito sutil de flocos de neve no fundo */
+    background-image: 
+        radial-gradient(var(--border) 1px, transparent 1px),
+        radial-gradient(var(--border) 1px, var(--bg) 1px);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
     color: var(--text);
     padding: 20px;
     transition: all 0.3s ease;
@@ -44,30 +54,60 @@ body {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--gold);
+}
+
+/* Adiciona um toque natalino ao título principal */
+.main-header h1::before,
+.main-header h2::before {
+    content: "🎄 ";
 }
 
 .btn {
-    padding: 6px 12px;
+    padding: 6px 14px;
     border: none;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
     font-size: 0.9em;
-    transition: background 0.2s;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.success-btn { background: var(--success); color: white; }
-.danger-btn { background: var(--danger); color: white; }
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.success-btn { 
+    background: var(--success); 
+    color: white; 
+    border-bottom: 2px solid #1b5e20;
+}
+
+.danger-btn { 
+    background: var(--primary); 
+    color: white; 
+    border-bottom: 2px solid #8e0000;
+}
+
 .secondary-button { 
-    padding: 5px 10px; 
+    padding: 5px 12px; 
     font-size: 0.85em; 
-    border-radius: 4px;
-    border: 1px solid var(--border);
+    border-radius: 6px;
+    border: 1px solid var(--gold);
     background: var(--light);
     color: var(--text);
     cursor: pointer;
     white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.secondary-button:hover {
+    background: var(--gold);
+    color: #1b3022;
+    font-weight: 600;
 }
 
 .controls {
@@ -86,10 +126,12 @@ body {
     display: flex;
     flex-direction: column;
     gap: 15px;
-    padding: 15px;
+    padding: 16px;
     background: var(--light);
-    border-radius: 6px;
+    border-radius: 8px;
     border: 1px solid var(--border);
+    border-top: 4px solid var(--secondary); /* Topo verde pinheiro */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .filter-row {
@@ -104,6 +146,15 @@ body {
     display: flex;
     flex-direction: column;
     gap: 6px;
+}
+
+.filter-group label {
+    font-weight: 600;
+    color: var(--secondary);
+}
+
+body.dark-mode .filter-group label {
+    color: var(--gold);
 }
 
 .filter-line {
@@ -122,31 +173,32 @@ body {
     gap: 8px;
 }
 
-.short-input {
-    width: 80px;
-    padding: 5px;
+.short-input,
+select[multiple],
+.table-input {
+    padding: 6px;
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: 5px;
     background: var(--bg);
     color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.short-input:focus,
+select[multiple]:focus,
+.table-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
+}
+
+.short-input {
+    width: 80px;
 }
 
 select[multiple] {
     min-width: 120px;
     height: 85px;
-    padding: 5px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--bg);
-    color: var(--text);
-}
-
-.table-input {
-    padding: 5px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--bg);
-    color: var(--text);
 }
 
 #selected-filters-display {
@@ -156,36 +208,58 @@ select[multiple] {
     flex-wrap: wrap;
 }
 
+/* Etiquetas estilo presente de Natal */
 .selected-line-tag {
-    background: var(--primary);
+    background: linear-gradient(135deg, var(--primary), #991b1b);
     color: white;
-    padding: 4px 8px;
-    border-radius: 12px;
+    padding: 4px 10px;
+    border-radius: 14px;
     font-size: 0.85em;
+    border: 1px solid var(--gold);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .remove-tag {
-    margin-left: 4px;
+    margin-left: 6px;
     cursor: pointer;
     font-weight: bold;
+    color: var(--gold);
+}
+
+.remove-tag:hover {
+    color: white;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 10px;
+    background: var(--bg);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 th, td {
     border: 1px solid var(--border);
-    padding: 8px;
+    padding: 10px 8px;
     text-align: left;
     font-size: 0.9em;
 }
 
 th {
-    background: var(--primary);
+    background: linear-gradient(90deg, var(--primary), #a31d1f);
     color: white;
+    border-bottom: 2px solid var(--gold);
+}
+
+/* Linhas alternadas suaves na tabela */
+tbody tr:nth-child(even) {
+    background-color: var(--light);
+}
+
+tbody tr:hover {
+    background-color: rgba(212, 175, 55, 0.12);
 }
 
 .sortable-header {
@@ -195,25 +269,34 @@ th {
 }
 
 .sortable-header:hover {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 215, 0, 0.2);
 }
 
 .sort-indicator {
     font-size: 0.8em;
     margin-left: 4px;
+    color: var(--gold);
 }
 
+/* Luzinha de Natal piscando para horários passados */
 .passed-time-dot {
     display: none;
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    background: var(--danger);
+    background: var(--primary);
+    box-shadow: 0 0 6px var(--primary);
     margin-left: 6px;
+    animation: christmas-blink 1.5s infinite alternate;
 }
 
 .passed-time-dot.visible {
     display: inline-block;
+}
+
+@keyframes christmas-blink {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0.4; transform: scale(0.85); }
 }
 
 .lost-entry {
@@ -226,13 +309,14 @@ th {
 .lost-adiantamento { color: var(--success); }
 
 .callout {
-    padding: 10px;
-    border-radius: 4px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border-left: 4px solid var(--primary);
 }
 
 .callout.error {
-    background: #f8d7da;
-    color: #721c24;
+    background: #fdecea;
+    color: #7f1d1d;
 }
 
 body.dark-mode .callout.error {
