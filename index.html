@@ -1,115 +1,31 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Consulta de Programação Diária - GIST</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<div class="container">
-    <header class="main-header">
-        <h1>Consulta de Programação Diária ☃️</h1>
-        <button id="theme-toggle" class="secondary-button">Alternar Tema ☀️</button>
-    </header>
-
-    <div class="controls">
-        <div class="file-controls">
-            <label for="file-input">Carregar Arquivo (Excel/CSV):</label>
-            <input type="file" id="file-input" accept=".csv, .xlsx, .xls" class="table-input" style="padding: 4px;">
+<header class="main-header">
+        <div class="header-title-scene">
+            <h1>Consulta de Programação Diária ☃️</h1>
             
-            <button id="export-excel-button" class="btn success-btn">Exportar Excel</button>
-            <button id="export-pdf-button" class="btn danger-btn">Exportar PDF</button>
-            <button id="clear-data-button" class="btn danger-btn">Limpar Dados</button>
-            <p class="help-text" style="font-size: 0.85em; color: var(--secondary); margin-top: 5px;">Carregue a planilha para montar a tabela.</p>
-        </div>
-        
-        <div id="filter-section" class="filter-container" style="display:none;">
-            <div class="filter-row">
-                <!-- Linha -->
-                <div class="filter-group">
-                    <label for="lines-input">Linha:</label>
-                    <div class="filter-line">
-                        <input type="text" id="lines-input" placeholder="Ex: 038" class="short-input">
-                        <select id="lines-filter" multiple aria-label="Selecionar linhas"></select>
-                        <button type="button" id="select-all-lines" class="secondary-button">Todas</button>
-                    </div>
+            <div class="christmas-scene" aria-hidden="true">
+                <!-- Neve caindo no cenário -->
+                <span class="snow" style="--x: 12%; --d: 2.8s; --delay: 0s;">❄</span>
+                <span class="snow" style="--x: 32%; --d: 3.4s; --delay: 0.7s;">❄</span>
+                <span class="snow" style="--x: 52%; --d: 2.5s; --delay: 1.2s;">❄</span>
+                <span class="snow" style="--x: 72%; --d: 3.1s; --delay: 0.3s;">❄</span>
+                <span class="snow" style="--x: 88%; --d: 2.9s; --delay: 1.5s;">❄</span>
+
+                <!-- Casa e Árvore com luzes piscando -->
+                <span class="scene-house">🏠</span>
+                <div class="scene-tree-wrap">
+                    <span class="scene-tree">🎄</span>
+                    <span class="tree-light l1"></span>
+                    <span class="tree-light l2"></span>
+                    <span class="tree-light l3"></span>
+                    <span class="tree-light l4"></span>
                 </div>
 
-                <!-- Tabela -->
-                <div class="filter-group">
-                    <label for="table-input">Tabela:</label>
-                    <div class="filter-line">
-                        <input type="text" id="table-input" placeholder="Ex: 1" class="short-input">
-                        <select id="table-filter" multiple aria-label="Selecionar tabelas"></select>
-                        <button type="button" id="select-all-tables" class="secondary-button">Todas</button>
-                    </div>
-                </div>
-
-                <!-- Tipo Passagem -->
-                <div class="filter-group">
-                    <label for="passagem-filter">Tipo Passagem:</label>
-                    <div class="filter-line">
-                        <select id="passagem-filter" multiple aria-label="Selecionar tipos de passagem"></select>
-                        <button type="button" id="select-all-passagens" class="secondary-button">Todas</button>
-                    </div>
-                </div>
-
-                <!-- Posto -->
-                <div class="filter-group">
-                    <label for="posto-input">Posto:</label>
-                    <div class="filter-line">
-                        <input type="text" id="posto-input" placeholder="Buscar..." class="short-input">
-                        <select id="posto-filter" multiple aria-label="Selecionar postos"></select>
-                        <button type="button" id="select-all-postos" class="secondary-button">Todos</button>
-                    </div>
-                </div>
-
-                <!-- Período -->
-                <div class="filter-group time-group">
-                    <span>Período:</span>
-                    <div class="time-fields">
-                        <label for="start-time-filter">De:</label>
-                        <input type="time" id="start-time-filter" class="table-input">
-                        <label for="end-time-filter">Até:</label>
-                        <input type="time" id="end-time-filter" class="table-input">
-                    </div>
-                </div>
+                <!-- 3 Crianças correndo -->
+                <span class="scene-kid kid-1">🧒</span>
+                <span class="scene-kid kid-2">👧</span>
+                <span class="scene-kid kid-3">👦</span>
             </div>
         </div>
-    </div>
-    
-    <div id="selected-filters-display"></div>
 
-    <div id="loading-message" class="callout" style="display:none; text-align:center; padding: 10px; background: var(--light); border-radius: 4px; margin-bottom: 10px;">Processando...</div>
-    <div id="error-message" class="callout error" style="display:none; text-align:center;"></div>
-    
-    <div id="results-container">
-        <table>
-            <thead>
-                <tr>
-                    <th data-sort="Linha" class="sortable-header">Linha <span class="sort-indicator"></span></th>
-                    <th>Tabela</th>
-                    <th>Empresa</th>
-                    <th>Passagem</th>
-                    <th data-sort="PostoControle" class="sortable-header">Posto Inicial <span class="sort-indicator"></span></th>
-                    <th id="col-posto-chegada" style="display:none;">Posto Chegada</th>
-                    <th data-sort="GOP_PDH_HORARIO_INICIO" class="sortable-header">Início <span class="sort-indicator"></span></th>
-                    <th>Veículo</th>
-                    <th>Horário Real</th>
-                    <th>Observações</th>
-                </tr>
-            </thead>
-            <tbody id="data-table-body"></tbody>
-        </table>
-    </div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-<script src="script.js"></script>
-
-</body>
-</html>
+        <button id="theme-toggle" class="secondary-button">Alternar Tema ☀️</button>
+    </header>
