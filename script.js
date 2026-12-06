@@ -46,10 +46,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${hh}:${mm}`;
     }
 
-    function getTipoPassagem(codigo) {
-        return traducaoPassagem[String(codigo).trim()] || codigo;
-    }
-
     function verificaExibeColunaChegada(dados) {
         const temTipoChegada = dados.some(item => tiposComChegada.includes(String(item.TipoPassagem).trim()));
         colPostoChegada.style.display = temTipoChegada ? '' : 'none';
@@ -92,7 +88,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     exportExcelButton.addEventListener('click', () => {
         const data = getTableExportData();
-        if (data.length === 0) { alert('Não há dados visíveis para exportar.'); return; }
+        if (data.length === 0) {
+            alert('Não há dados visíveis para exportar.');
+            return;
+        }
         const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Programação");
@@ -101,17 +100,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     exportPdfButton.addEventListener('click', () => {
         const data = getTableExportData();
-        if (data.length === 0) { alert('Não há dados visíveis para exportar.'); return; }
+        if (data.length === 0) {
+            alert('Não há dados visíveis para exportar.');
+            return;
+        }
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF('landscape');
-        
+
         let columns = ["Linha", "Tabela", "Empresa", "Passagem", "Posto Inicial"];
         if (colPostoChegada.style.display !== 'none') columns.push("Posto Chegada");
         columns.push("Início", "Veículo", "Horário Real", "Observações");
 
         const rows = data.map(item => Object.values(item));
         doc.text("Consulta de Programação Diária", 14, 15);
-        doc.autoTable({ startY: 20, head: [columns], body: rows, theme: 'grid', styles: { fontSize: 8 }, headStyles: { fillColor: [192, 41, 43] } });
+        doc.autoTable({
+            startY: 20,
+            head: [columns],
+            body: rows,
+            theme: 'grid',
+            styles: { fontSize: 8 },
+            headStyles: { fillColor: [192, 41, 43] }
+        });
         doc.save("programacao_diaria.pdf");
     });
 
@@ -125,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = new Uint8Array(evt.target.result);
                 const workbook = XLSX.read(data, { type: 'array', raw: false });
                 const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
-                
+
                 allData = json
                     .map((row, idx) => {
                         const codOriginal = String(row.GOP_PDH_COD_PASSAGEM_INICIAL || '').trim();
@@ -158,14 +167,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     loadingMessage.style.display = 'none';
                     return;
                 }
-                
+
                 localStorage.setItem('gistFileData', JSON.stringify(allData));
                 localStorage.removeItem('gistFilterState');
                 window.location.reload();
-            } catch (err) { 
+            } catch (err) {
                 console.error(err);
-                alert('Erro ao processar o arquivo. Verifique o formato.'); 
-                loadingMessage.style.display = 'none'; 
+                alert('Erro ao processar o arquivo. Verifique o formato.');
+                loadingMessage.style.display = 'none';
             }
         };
         reader.readAsArrayBuffer(file);
@@ -175,13 +184,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return [...data].sort((a, b) => {
             let valA, valB;
             if (sortColumn === 'Linha') {
-                valA = String(a.Linha); valB = String(b.Linha);
-                return sortAsc ? valA.localeCompare(valB, undefined, {numeric: true}) : valB.localeCompare(valA, undefined, {numeric: true});
+                valA = String(a.Linha);
+                valB = String(b.Linha);
+                return sortAsc
+                    ? valA.localeCompare(valB, undefined, { numeric: true })
+                    : valB.localeCompare(valA, undefined, { numeric: true });
             } else if (sortColumn === 'PostoControle') {
-                valA = String(a.PostoControle); valB = String(b.PostoControle);
-                return sortAsc ? valA.localeCompare(valB, undefined, {numeric: true}) : valB.localeCompare(valA, undefined, {numeric: true});
+                valA = String(a.PostoControle);
+                valB = String(b.PostoControle);
+                return sortAsc
+                    ? valA.localeCompare(valB, undefined, { numeric: true })
+                    : valB.localeCompare(valA, undefined, { numeric: true });
             } else if (sortColumn === 'GOP_PDH_HORARIO_INICIO') {
-                valA = String(a.GOP_PDH_HORARIO_INICIO); valB = String(b.GOP_PDH_HORARIO_INICIO);
+                valA = String(a.GOP_PDH_HORARIO_INICIO);
+                valB = String(b.GOP_PDH_HORARIO_INICIO);
                 return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
             }
             return 0;
@@ -202,14 +218,27 @@ document.addEventListener('DOMContentLoaded', () => {
         const [hReal, mReal] = realTimeInput.value.split(':').map(Number);
         const diff = (hReal * 60 + mReal) - (hPrev * 60 + mPrev);
         lostMessageSpan.style.display = 'inline';
-        if (diff > 10) { lostMessageSpan.innerText = `(Atraso)`; lostMessageSpan.className = 'lost-entry lost-atraso'; }
-        else if (diff < -10) { lostMessageSpan.innerText = `(Adiantamento)`; lostMessageSpan.className = 'lost-entry lost-adiantamento'; }
-        else { lostMessageSpan.style.display = 'none'; }
+        if (diff > 10) {
+            lostMessageSpan.innerText = `(Atraso)`;
+            lostMessageSpan.className = 'lost-entry lost-atraso';
+        } else if (diff < -10) {
+            lostMessageSpan.innerText = `(Adiantamento)`;
+            lostMessageSpan.className = 'lost-entry lost-adiantamento';
+        } else {
+            lostMessageSpan.style.display = 'none';
+        }
+    }
+
+    function atualizarBotaoTema() {
+        const isDark = document.body.classList.contains('dark-mode');
+        themeToggleButton.textContent = isDark ? 'Alternar Tema 🌙' : 'Alternar Tema ☀️';
     }
 
     function initializeApp() {
         const currentTheme = localStorage.getItem('theme');
         document.body.classList.toggle('dark-mode', currentTheme === 'dark');
+        atualizarBotaoTema();
+
         const savedData = localStorage.getItem('gistFileData');
         if (savedData) {
             allData = JSON.parse(savedData).filter(item => String(item.TipoPassagem).trim() !== '1');
@@ -226,17 +255,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const fillDinamico = (el, key) => {
             const items = [...new Set(data.map(item => String(item[key]).trim()))]
                 .filter(Boolean)
-                .sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+                .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
             el.innerHTML = '';
             items.forEach(val => {
                 const opt = document.createElement('option');
-                opt.value = val; 
+                opt.value = val;
                 opt.textContent = val;
                 el.appendChild(opt);
             });
         };
 
-        // Tipo Passagem: tipos de 2 a 8
         passagemFilter.innerHTML = '';
         todosTiposPassagem.forEach(cod => {
             const opt = document.createElement('option');
@@ -257,7 +285,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const val = inputEl.value.trim();
                 if (val) {
                     const found = Array.from(filterEl.options).find(opt => opt.value.toLowerCase() === val.toLowerCase());
-                    found ? (found.selected = true, filterEl.dispatchEvent(new Event('change'))) : alert(`"${val}" não encontrado.`);
+                    if (found) {
+                        found.selected = true;
+                        filterEl.dispatchEvent(new Event('change'));
+                    } else {
+                        alert(`"${val}" não encontrado.`);
+                    }
                     inputEl.value = '';
                 }
             }
@@ -271,15 +304,17 @@ document.addEventListener('DOMContentLoaded', () => {
     function handleToggleAll(filterEl) {
         const options = Array.from(filterEl.options);
         const allSelected = options.every(opt => opt.selected);
-        options.forEach(opt => opt.selected = !allSelected);
+        options.forEach(opt => {
+            opt.selected = !allSelected;
+        });
         filterEl.dispatchEvent(new Event('change'));
     }
 
     [linesFilter, tableFilter, passagemFilter, postoFilter].forEach(el => {
-        el.addEventListener('change', () => { 
-            updateSelectedFiltersDisplay(); 
-            renderTable(allData); 
-            saveFilterState(); 
+        el.addEventListener('change', () => {
+            updateSelectedFiltersDisplay();
+            renderTable(allData);
+            saveFilterState();
             verificaExibeColunaChegada(allData);
         });
     });
@@ -294,9 +329,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.sortable-header').forEach(header => {
         header.addEventListener('click', () => {
             const col = header.dataset.sort;
-            sortColumn === col ? sortAsc = !sortAsc : sortAsc = true;
+            sortAsc = sortColumn === col ? !sortAsc : true;
             sortColumn = col;
-            document.querySelectorAll('.sort-indicator').forEach(ind => ind.textContent = '');
+            document.querySelectorAll('.sort-indicator').forEach(ind => {
+                ind.textContent = '';
+            });
             header.querySelector('.sort-indicator').textContent = sortAsc ? ' ↑' : ' ↓';
             renderTable(allData);
         });
@@ -304,20 +341,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     themeToggleButton.addEventListener('click', () => {
         document.body.classList.toggle('dark-mode');
-        localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+        const isDark = document.body.classList.contains('dark-mode');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        atualizarBotaoTema();
     });
 
     clearDataButton.addEventListener('click', () => {
         if (confirm('Limpar TODOS os dados, filtros e anotações salvas?')) {
+            const temaAtual = localStorage.getItem('theme');
             localStorage.clear();
+            if (temaAtual) localStorage.setItem('theme', temaAtual);
             allData = [];
             dataTableBody.innerHTML = '';
             selectedFiltersDisplay.innerHTML = '';
             filterSection.style.display = 'none';
             colPostoChegada.style.display = 'none';
             fileInput.value = '';
-            linesFilter.innerHTML = ''; tableFilter.innerHTML = ''; passagemFilter.innerHTML = ''; postoFilter.innerHTML = '';
-            startTimeFilter.value = ''; endTimeFilter.value = '';
+            linesFilter.innerHTML = '';
+            tableFilter.innerHTML = '';
+            passagemFilter.innerHTML = '';
+            postoFilter.innerHTML = '';
+            startTimeFilter.value = '';
+            endTimeFilter.value = '';
             alert('Todos os dados foram removidos completamente!');
         }
     });
@@ -329,11 +374,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 const tag = document.createElement('span');
                 tag.className = 'selected-line-tag';
                 tag.innerHTML = `${label}: ${opt.textContent || opt.value} <span class="remove-tag">&times;</span>`;
-                tag.querySelector('.remove-tag').onclick = () => { opt.selected = false; filterEl.dispatchEvent(new Event('change')); };
+                tag.querySelector('.remove-tag').onclick = () => {
+                    opt.selected = false;
+                    filterEl.dispatchEvent(new Event('change'));
+                };
                 selectedFiltersDisplay.appendChild(tag);
             });
         };
-        createTags(linesFilter, 'L'); createTags(tableFilter, 'T'); createTags(passagemFilter, 'TP'); createTags(postoFilter, 'P');
+        createTags(linesFilter, 'L');
+        createTags(tableFilter, 'T');
+        createTags(passagemFilter, 'TP');
+        createTags(postoFilter, 'P');
     }
 
     function renderTable(data) {
@@ -359,7 +410,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const sortedData = sortData(filtered);
         const inputs = JSON.parse(localStorage.getItem('gistUserInputs')) || {};
-        
+
         sortedData.forEach((item) => {
             const tr = document.createElement('tr');
             const val = inputs[item.id] || { veiculo: '', realTime: '', observacao: '' };
@@ -371,7 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${item.Empresa}</td>
                 <td>${item.TipoPassagemExibicao}</td>
                 <td>${item.PostoControle}</td>`;
-            
+
             if (exibeChegada) colunas += `<td>${item.PostoChegada}</td>`;
 
             colunas += `
@@ -386,14 +437,24 @@ document.addEventListener('DOMContentLoaded', () => {
             const vIn = tr.querySelector(`#veiculo-${item.id}`);
             const rIn = tr.querySelector(`#real-time-${item.id}`);
             const oIn = tr.querySelector(`#obs-${item.id}`);
-            
-            vIn.addEventListener('keydown', e => { if(e.key==='Enter') { e.preventDefault(); rIn.focus(); } });
-            rIn.addEventListener('keydown', e => { if(e.key==='Enter') { e.preventDefault(); oIn.focus(); } });
+
+            vIn.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    rIn.focus();
+                }
+            });
+            rIn.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    oIn.focus();
+                }
+            });
             oIn.addEventListener('keydown', e => {
-                if(e.key==='Enter') {
+                if (e.key === 'Enter') {
                     e.preventDefault();
                     const nextRow = tr.nextElementSibling;
-                    if(nextRow) nextRow.querySelector('.v-input')?.focus();
+                    if (nextRow) nextRow.querySelector('.v-input')?.focus();
                 }
             });
 
@@ -404,29 +465,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 updatePassedTimes();
             };
             vIn.oninput = rIn.onchange = oIn.oninput = updateRow;
-            if(val.realTime) checkTime(item.id, item.GOP_PDH_HORARIO_INICIO);
+            if (val.realTime) checkTime(item.id, item.GOP_PDH_HORARIO_INICIO);
         });
         updatePassedTimes();
     }
 
     function saveFilterState() {
         const state = {
-            lines: Array.from(linesFilter.selectedOptions).map(o=>String(o.value).trim()),
-            tables: Array.from(tableFilter.selectedOptions).map(o=>String(o.value).trim()),
-            passagens: Array.from(passagemFilter.selectedOptions).map(o=>String(o.value).trim()),
-            postos: Array.from(postoFilter.selectedOptions).map(o=>String(o.value).trim()),
-            start: startTimeFilter.value, end: endTimeFilter.value
+            lines: Array.from(linesFilter.selectedOptions).map(o => String(o.value).trim()),
+            tables: Array.from(tableFilter.selectedOptions).map(o => String(o.value).trim()),
+            passagens: Array.from(passagemFilter.selectedOptions).map(o => String(o.value).trim()),
+            postos: Array.from(postoFilter.selectedOptions).map(o => String(o.value).trim()),
+            start: startTimeFilter.value,
+            end: endTimeFilter.value
         };
         localStorage.setItem('gistFilterState', JSON.stringify(state));
     }
 
     function loadFilterState() {
         const state = JSON.parse(localStorage.getItem('gistFilterState'));
-        if(!state) return;
-        const apply = (el, vals) => Array.from(el.options).forEach(o => o.selected = vals.includes(String(o.value).trim()));
-        apply(linesFilter, state.lines||[]); apply(tableFilter, state.tables||[]);
-        apply(passagemFilter, state.passagens||[]); apply(postoFilter, state.postos||[]);
-        startTimeFilter.value = state.start||''; endTimeFilter.value = state.end||'';
+        if (!state) return;
+        const apply = (el, vals) => Array.from(el.options).forEach(o => {
+            o.selected = vals.includes(String(o.value).trim());
+        });
+        apply(linesFilter, state.lines || []);
+        apply(tableFilter, state.tables || []);
+        apply(passagemFilter, state.passagens || []);
+        apply(postoFilter, state.postos || []);
+        startTimeFilter.value = state.start || '';
+        endTimeFilter.value = state.end || '';
     }
 
     function updatePassedTimes() {
@@ -436,11 +503,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const itemId = dot.dataset.itemId;
             const rIn = document.getElementById(`real-time-${itemId}`);
             const [h, m] = dot.dataset.scheduleTime.split(':').map(Number);
-            dot.classList.toggle('visible', (h*60+m) < cur && (!rIn || rIn.value === ""));
+            dot.classList.toggle('visible', (h * 60 + m) < cur && (!rIn || rIn.value === ""));
         });
     }
 
     initializeApp();
-    if(updateInterval) clearInterval(updateInterval);
+    if (updateInterval) clearInterval(updateInterval);
     updateInterval = setInterval(updatePassedTimes, 30000);
 });
