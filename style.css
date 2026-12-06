@@ -15,7 +15,7 @@
     --dark: #1b3022;          /* Verde Musgo Escuro */
     --border: #e6d5b8;        /* Borda Dourada Clara */
     --bg: #fffdf9;            /* Branco Neve Quente */
-    --text: #2c1e16;          /* Marrom Café (mais aconchegante que preto puro) */
+    --text: #2c1e16;          /* Marrom Café */
 }
 
 body.dark-mode {
@@ -33,8 +33,7 @@ body.dark-mode {
 
 body {
     background-color: var(--bg);
-    /* Efeito sutil de flocos de neve no fundo */
-    background-image: 
+    background-image:
         radial-gradient(var(--border) 1px, transparent 1px),
         radial-gradient(var(--border) 1px, var(--bg) 1px);
     background-size: 40px 40px;
@@ -53,15 +52,158 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
     margin-bottom: 20px;
     padding-bottom: 12px;
     border-bottom: 2px solid var(--gold);
 }
 
-/* Adiciona um toque natalino ao título principal */
-.main-header h1::before,
-.main-header h2::before {
-    content: "🎄 ";
+.header-title-scene {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* Cenário natalino ao lado do título */
+.christmas-scene {
+    position: relative;
+    width: 230px;
+    height: 46px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 72%, #ffffff 72%, #f1f5f9 100%);
+    border: 1px solid var(--gold);
+    overflow: hidden;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.08);
+    flex-shrink: 0;
+}
+
+body.dark-mode .christmas-scene {
+    background: linear-gradient(180deg, #091526 0%, #132a46 72%, #e2e8f0 72%, #cbd5e1 100%);
+}
+
+/* Casa */
+.scene-house {
+    position: absolute;
+    left: 12px;
+    bottom: 6px;
+    font-size: 24px;
+    line-height: 1;
+    z-index: 2;
+}
+
+/* Árvore de Natal + luzes piscando */
+.scene-tree-wrap {
+    position: absolute;
+    left: 52px;
+    bottom: 5px;
+    width: 28px;
+    height: 30px;
+    z-index: 2;
+}
+
+.scene-tree {
+    font-size: 26px;
+    line-height: 1;
+    display: block;
+}
+
+.tree-light {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    animation: twinkle-lights 0.9s infinite alternate;
+}
+
+.tree-light.l1 { top: 8px;  left: 12px; background: #ffeb3b; box-shadow: 0 0 5px #ffeb3b; animation-delay: 0s; }
+.tree-light.l2 { top: 14px; left: 8px;  background: #ff1744; box-shadow: 0 0 5px #ff1744; animation-delay: 0.3s; }
+.tree-light.l3 { top: 16px; left: 17px; background: #00e5ff; box-shadow: 0 0 5px #00e5ff; animation-delay: 0.6s; }
+.tree-light.l4 { top: 22px; left: 11px; background: #ff9100; box-shadow: 0 0 5px #ff9100; animation-delay: 0.2s; }
+
+@keyframes twinkle-lights {
+    0%   { opacity: 0.25; transform: scale(0.8); }
+    100% { opacity: 1;    transform: scale(1.35); }
+}
+
+/* 3 Crianças correndo */
+.scene-kid {
+    position: absolute;
+    bottom: 5px;
+    font-size: 16px;
+    line-height: 1;
+    z-index: 3;
+    animation: kids-run 4.5s linear infinite;
+}
+
+.kid-1 { animation-delay: 0s; }
+.kid-2 { animation-delay: 0.45s; }
+.kid-3 { animation-delay: 0.9s; }
+
+@keyframes kids-run {
+    0% {
+        left: 90px;
+        transform: scaleX(-1) translateY(0);
+    }
+    12% {
+        transform: scaleX(-1) translateY(-3px);
+    }
+    25% {
+        transform: scaleX(-1) translateY(0);
+    }
+    37% {
+        transform: scaleX(-1) translateY(-3px);
+    }
+    48% {
+        left: 205px;
+        transform: scaleX(-1) translateY(0);
+    }
+    50% {
+        left: 205px;
+        transform: scaleX(1) translateY(0);
+    }
+    62% {
+        transform: scaleX(1) translateY(-3px);
+    }
+    75% {
+        transform: scaleX(1) translateY(0);
+    }
+    87% {
+        transform: scaleX(1) translateY(-3px);
+    }
+    98% {
+        left: 90px;
+        transform: scaleX(1) translateY(0);
+    }
+    100% {
+        left: 90px;
+        transform: scaleX(-1) translateY(0);
+    }
+}
+
+/* Flocos de neve caindo */
+.snow {
+    position: absolute;
+    top: -12px;
+    left: var(--x);
+    font-size: 10px;
+    color: #ffffff;
+    text-shadow: 0 0 3px rgba(30, 64, 175, 0.45);
+    z-index: 4;
+    animation: snowfall var(--d) linear infinite;
+    animation-delay: var(--delay);
+}
+
+@keyframes snowfall {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.95;
+    }
+    100% {
+        transform: translateY(58px) rotate(180deg);
+        opacity: 0.2;
+    }
 }
 
 .btn {
@@ -80,21 +222,21 @@ body {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-.success-btn { 
-    background: var(--success); 
-    color: white; 
+.success-btn {
+    background: var(--success);
+    color: white;
     border-bottom: 2px solid #1b5e20;
 }
 
-.danger-btn { 
-    background: var(--primary); 
-    color: white; 
+.danger-btn {
+    background: var(--primary);
+    color: white;
     border-bottom: 2px solid #8e0000;
 }
 
-.secondary-button { 
-    padding: 5px 12px; 
-    font-size: 0.85em; 
+.secondary-button {
+    padding: 5px 12px;
+    font-size: 0.85em;
     border-radius: 6px;
     border: 1px solid var(--gold);
     background: var(--light);
@@ -130,7 +272,7 @@ body {
     background: var(--light);
     border-radius: 8px;
     border: 1px solid var(--border);
-    border-top: 4px solid var(--secondary); /* Topo verde pinheiro */
+    border-top: 4px solid var(--secondary);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
@@ -148,12 +290,14 @@ body {
     gap: 6px;
 }
 
-.filter-group label {
+.filter-group label,
+.filter-group > span {
     font-weight: 600;
     color: var(--secondary);
 }
 
-body.dark-mode .filter-group label {
+body.dark-mode .filter-group label,
+body.dark-mode .filter-group > span {
     color: var(--gold);
 }
 
@@ -208,7 +352,6 @@ select[multiple] {
     flex-wrap: wrap;
 }
 
-/* Etiquetas estilo presente de Natal */
 .selected-line-tag {
     background: linear-gradient(135deg, var(--primary), #991b1b);
     color: white;
@@ -216,7 +359,7 @@ select[multiple] {
     border-radius: 14px;
     font-size: 0.85em;
     border: 1px solid var(--gold);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .remove-tag {
@@ -253,7 +396,6 @@ th {
     border-bottom: 2px solid var(--gold);
 }
 
-/* Linhas alternadas suaves na tabela */
 tbody tr:nth-child(even) {
     background-color: var(--light);
 }
@@ -278,7 +420,6 @@ tbody tr:hover {
     color: var(--gold);
 }
 
-/* Luzinha de Natal piscando para horários passados */
 .passed-time-dot {
     display: none;
     width: 9px;
