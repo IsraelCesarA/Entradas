@@ -70,7 +70,7 @@ body {
 .christmas-scene {
     position: relative;
     width: 230px;
-    height: 46px;
+    height: 946px;
     border-radius: 10px;
     background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 72%, #ffffff 72%, #f1f5f9 100%);
     border: 1px solid var(--gold);
